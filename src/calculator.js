@@ -2,8 +2,7 @@
 
 "use strict";
 
-// Supported operations: addition, subtraction, multiplication, division,
-// modulo, power, and square root.
+// Supported operations: addition, subtraction, multiplication, and division.
 
 function parseOperand(value) {
   const parsedValue = Number(value);
@@ -35,26 +34,6 @@ function division(a, b) {
   return a / b;
 }
 
-function modulo(a, b) {
-  if (b === 0) {
-    throw new Error("Modulo by zero is not allowed.");
-  }
-
-  return a % b;
-}
-
-function power(base, exponent) {
-  return base ** exponent;
-}
-
-function squareRoot(n) {
-  if (n < 0) {
-    throw new Error("Square root of a negative number is not allowed.");
-  }
-
-  return Math.sqrt(n);
-}
-
 const operations = {
   add: { handler: addition, arity: 2 },
   "+": { handler: addition, arity: 2 },
@@ -63,14 +42,7 @@ const operations = {
   multiply: { handler: multiplication, arity: 2 },
   "*": { handler: multiplication, arity: 2 },
   divide: { handler: division, arity: 2 },
-  "/": { handler: division, arity: 2 },
-  modulo: { handler: modulo, arity: 2 },
-  "%": { handler: modulo, arity: 2 },
-  power: { handler: power, arity: 2 },
-  "^": { handler: power, arity: 2 },
-  "**": { handler: power, arity: 2 },
-  sqrt: { handler: squareRoot, arity: 1 },
-  squareroot: { handler: squareRoot, arity: 1 }
+  "/": { handler: division, arity: 2 }
 };
 
 function calculate(operation, leftOperand, rightOperand) {
@@ -79,12 +51,8 @@ function calculate(operation, leftOperand, rightOperand) {
 
   if (!operationConfig) {
     throw new Error(
-      "Unsupported operation. Use add (+), subtract (-), multiply (*), divide (/), modulo (%), power (^), or sqrt."
+      "Unsupported operation. Use add (+), subtract (-), multiply (*), or divide (/)."
     );
-  }
-
-  if (operationConfig.arity === 1) {
-    return operationConfig.handler(leftOperand);
   }
 
   return operationConfig.handler(leftOperand, rightOperand);
@@ -95,7 +63,7 @@ function printUsage() {
     "Usage: node src/calculator.js <operation> <number1> [number2]"
   );
   console.log(
-    "Operations: add (+), subtract (-), multiply (*), divide (/), modulo (%), power (^), sqrt"
+    "Operations: add (+), subtract (-), multiply (*), divide (/)"
   );
 }
 
@@ -112,22 +80,16 @@ function runCli(argv = process.argv.slice(2)) {
 
   if (!operationConfig) {
     throw new Error(
-      "Unsupported operation. Use add (+), subtract (-), multiply (*), divide (/), modulo (%), power (^), or sqrt."
+      "Unsupported operation. Use add (+), subtract (-), multiply (*), or divide (/)."
     );
   }
 
-  if (operationConfig.arity === 2 && rightValue === undefined) {
+  if (rightValue === undefined) {
     printUsage();
     throw new Error(`Operation ${operation} requires two operands.`);
   }
 
-  if (operationConfig.arity === 1 && rightValue !== undefined) {
-    printUsage();
-    throw new Error(`Operation ${operation} accepts only one operand.`);
-  }
-
-  const rightOperand =
-    operationConfig.arity === 2 ? parseOperand(rightValue) : undefined;
+  const rightOperand = parseOperand(rightValue);
   const result = calculate(operation, leftOperand, rightOperand);
 
   console.log(result);
@@ -148,9 +110,6 @@ module.exports = {
   subtraction,
   multiplication,
   division,
-  modulo,
-  power,
-  squareRoot,
   calculate,
   runCli
 };
