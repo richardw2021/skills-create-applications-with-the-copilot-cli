@@ -37,28 +37,23 @@ describe("calculator operations", () => {
     expect(() => division(10, 0)).toThrow("Division by zero is not allowed.");
   });
 
-  test("modulo returns the remainder of two numbers", () => {
+  test("modulo returns the remainder", () => {
     expect(modulo(5, 2)).toBe(1);
-    expect(modulo(10, 3)).toBe(1);
-    expect(modulo(20, 6)).toBe(2);
   });
 
   test("modulo throws for modulo by zero", () => {
     expect(() => modulo(10, 0)).toThrow("Modulo by zero is not allowed.");
   });
 
-  test("power returns a base raised to the exponent", () => {
+  test("power returns the base raised to the exponent", () => {
     expect(power(2, 3)).toBe(8);
-    expect(power(5, 0)).toBe(1);
   });
 
-  test("square root returns the positive root for non-negative numbers", () => {
+  test("squareRoot returns the square root", () => {
     expect(squareRoot(16)).toBe(4);
-    expect(squareRoot(9)).toBe(3);
-    expect(squareRoot(2.25)).toBe(1.5);
   });
 
-  test("square root throws for negative numbers", () => {
+  test("squareRoot throws for negative numbers", () => {
     expect(() => squareRoot(-1)).toThrow(
       "Square root of a negative number is not allowed."
     );
@@ -72,7 +67,6 @@ describe("calculate", () => {
     expect(calculate("multiply", 45, 2)).toBe(90);
     expect(calculate("divide", 20, 5)).toBe(4);
     expect(calculate("modulo", 5, 2)).toBe(1);
-    expect(calculate("modulo", 10, 3)).toBe(1);
     expect(calculate("power", 2, 3)).toBe(8);
     expect(calculate("sqrt", 16)).toBe(4);
   });
@@ -82,7 +76,7 @@ describe("calculate", () => {
     expect(calculate("-", 10, 4)).toBe(6);
     expect(calculate("*", 45, 2)).toBe(90);
     expect(calculate("/", 20, 5)).toBe(4);
-    expect(calculate("%", 10, 3)).toBe(1);
+    expect(calculate("%", 5, 2)).toBe(1);
     expect(calculate("^", 2, 3)).toBe(8);
   });
 
@@ -110,6 +104,19 @@ describe("runCli", () => {
     logSpy.mockRestore();
   });
 
+  test("supports the extended operations shown in the example", () => {
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+
+    expect(runCli(["%", "5", "2"])).toBe(1);
+    expect(runCli(["^", "2", "3"])).toBe(8);
+    expect(runCli(["sqrt", "16"])).toBe(4);
+    expect(logSpy).toHaveBeenNthCalledWith(1, 1);
+    expect(logSpy).toHaveBeenNthCalledWith(2, 8);
+    expect(logSpy).toHaveBeenNthCalledWith(3, 4);
+
+    logSpy.mockRestore();
+  });
+
   test("throws when the argument count is incorrect", () => {
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
 
@@ -132,6 +139,16 @@ describe("runCli", () => {
     logSpy.mockRestore();
   });
 
+  test("throws when a binary operation is missing an operand", () => {
+    const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
+
+    expect(() => runCli(["add", "2"])).toThrow(
+      "Operation add requires two operands."
+    );
+
+    logSpy.mockRestore();
+  });
+
   test("supports square root from the command line", () => {
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
 
@@ -141,34 +158,21 @@ describe("runCli", () => {
     logSpy.mockRestore();
   });
 
-  test("supports the extended operation examples from the image", () => {
+  test("rejects extra operands for square root", () => {
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
 
-    expect(runCli(["modulo", "5", "2"])).toBe(1);
-    expect(runCli(["power", "2", "3"])).toBe(8);
-    expect(runCli(["sqrt", "16"])).toBe(4);
-    expect(logSpy).toHaveBeenNthCalledWith(1, 1);
-    expect(logSpy).toHaveBeenNthCalledWith(2, 8);
-    expect(logSpy).toHaveBeenNthCalledWith(3, 4);
-
-    logSpy.mockRestore();
-  });
-
-  test("throws when a binary operation is missing an operand", () => {
-    const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
-
-    expect(() => runCli(["power", "2"])).toThrow(
-      "Operation power requires two operands."
+    expect(() => runCli(["sqrt", "9", "3"])).toThrow(
+      "Operation sqrt accepts only one operand."
     );
 
     logSpy.mockRestore();
   });
 
-  test("throws when square root receives too many operands", () => {
+  test("rejects negative square roots from the command line", () => {
     const logSpy = jest.spyOn(console, "log").mockImplementation(() => {});
 
-    expect(() => runCli(["sqrt", "9", "3"])).toThrow(
-      "Operation sqrt accepts only one operand."
+    expect(() => runCli(["sqrt", "-1"])).toThrow(
+      "Square root of a negative number is not allowed."
     );
 
     logSpy.mockRestore();

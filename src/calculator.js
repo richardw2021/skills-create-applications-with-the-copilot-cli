@@ -3,7 +3,7 @@
 "use strict";
 
 // Supported operations: addition, subtraction, multiplication, division,
-// modulo, power, and square root.
+// modulo, exponentiation, and square root.
 
 function parseOperand(value) {
   const parsedValue = Number(value);
